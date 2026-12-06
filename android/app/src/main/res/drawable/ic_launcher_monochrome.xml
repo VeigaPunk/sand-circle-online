@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Themed-icon layer: the stone ring, the two fighters and the pot as one silhouette. -->
+    <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M22.7,67 A31.3,13.8 0 1 0 85.3,67 A31.3,13.8 0 1 0 22.7,67 Z M28.5,67 A25.5,9.6 0 1 0 79.5,67 A25.5,9.6 0 1 0 28.5,67 Z" />
+    <group android:pivotX="54" android:pivotY="70" android:scaleX="1.15" android:scaleY="1.15">
+        <path android:pathData="M35.6,35.5 A6.4,6.4 0 1 0 48.4,35.5 A6.4,6.4 0 1 0 35.6,35.5 Z" android:fillColor="#FF000000" />
+        <path android:pathData="M36,43.5 Q42,39.5 48,43.5 L47.7,70.6 L36.4,70.6 Z" android:fillColor="#FF000000" />
+        <path android:pathData="M45.5,44.5 L50.5,41.5" android:strokeColor="#FF000000" android:strokeWidth="5.4" android:strokeLineJoin="round" android:strokeLineCap="round" />
+        <path android:pathData="M46.6,41.3 A4.4,4.4 0 1 0 55.4,41.3 A4.4,4.4 0 1 0 46.6,41.3 Z" android:fillColor="#FF000000" />
+        <path android:pathData="M59.6,35.5 A6.4,6.4 0 1 0 72.4,35.5 A6.4,6.4 0 1 0 59.6,35.5 Z" android:fillColor="#FF000000" />
+        <path android:pathData="M72,43.5 Q66,39.5 60,43.5 L60.3,70.6 L71.6,70.6 Z" android:fillColor="#FF000000" />
+        <path android:pathData="M62.5,44.5 L57.5,41.5" android:strokeColor="#FF000000" android:strokeWidth="5.4" android:strokeLineJoin="round" android:strokeLineCap="round" />
+        <path android:pathData="M52.6,41.3 A4.4,4.4 0 1 0 61.4,41.3 A4.4,4.4 0 1 0 52.6,41.3 Z" android:fillColor="#FF000000" />
+    </group>
+    <path android:fillColor="#FF000000" android:pathData="M48.4,75 A5.6,3.2 0 1 0 59.6,75 A5.6,3.2 0 1 0 48.4,75 Z" />
+</vector>

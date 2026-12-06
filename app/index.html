@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Sand Circle for Android</title>
+<meta name="description" content="Download The Sand Circle for Android: staked boxing bouts decided by fair dice you can check yourself. Free, no internet needed once installed.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <img class="mark" src="../assets/icon.svg" alt="" width="72" height="72">
+    <h1>The Sand Circle</h1>
+    <p class="tagline">for Android</p>
+  </header>
+
+  <section id="get" class="panel">
+    <h2>The Android app</h2>
+    <p>Stake your play coins, accept twice, then watch two identical fighters trade blows until one drops. Before the bell you see the seal of the dice; after the knockout, <b>Verify</b> replays the whole fight from the revealed seed so you can see it was fair.</p>
+    <p>The app is the same game, full-screen, turning with your phone: the wide sand pit in landscape, the arena on top and the stake below in portrait. Your purse and your place on the rival ladder stay on the phone. It needs no internet connection.</p>
+    <p class="download-row"><a id="download" class="btn gold big" href="https://github.com/VeigaPunk/sand-circle-online/releases/latest/download/sand-circle.apk">Download the APK</a></p>
+    <p class="small">Needs Android 8.0 or later. Free, from the game's public GitHub releases.</p>
+  </section>
+
+  <section id="install" class="panel">
+    <h2>Installing</h2>
+    <ol>
+      <li>Tap Download. Your browser may warn that the file can harm your device: the app is not from the Play Store, so Android treats it as unknown; keep it.</li>
+      <li>Open sand-circle.apk from the download notification or your Downloads.</li>
+      <li>If Android says your browser is not allowed to install apps, open the settings it offers, turn on <b>Allow from this source</b>, go back and tap Install.</li>
+      <li>Open The Sand Circle from your apps.</li>
+    </ol>
+    <p>To update, download the latest APK and install it over the old one; your purse and settings stay.</p>
+  </section>
+
+  <section id="check" class="panel">
+    <h2>Checking the download</h2>
+    <p>Every release is signed with the same key. Its signing certificate SHA-256 is:</p>
+    <code id="cert"><span>fbc9d977d5c97dd7b088a68ba3b3aae6</span><span>45d33e6a82a465e966fcd298269eaf44</span></code>
+    <p>With the Android SDK: <code class="cmd">apksigner verify --print-certs sand-circle.apk</code> prints it as the signer's certificate SHA-256 digest.</p>
+    <p>Android also refuses to install an update signed with any other key.</p>
+  </section>
+
+  <nav class="foot" aria-label="The Sand Circle links">
+    <a href="../">&lsaquo; Back to the game</a>
+    <a href="https://github.com/VeigaPunk/sand-circle-online/releases">All releases</a>
+  </nav>
+</main>
+</body>
+</html>

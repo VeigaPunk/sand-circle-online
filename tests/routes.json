@@ -1,0 +1,127 @@
+{
+  "weak": [
+    {
+      "fromTick": 1,
+      "toTick": 1,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 8,
+      "toTick": 8,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 16,
+      "toTick": 16,
+      "action": {
+        "type": "secret",
+        "side": "a",
+        "value": 2654435770
+      }
+    },
+    {
+      "fromTick": 16,
+      "toTick": 16,
+      "action": {
+        "type": "secret",
+        "side": "b",
+        "value": 2246822506
+      }
+    },
+    {
+      "fromTick": 186,
+      "toTick": 186,
+      "action": {
+        "type": "continue"
+      }
+    },
+    {
+      "fromTick": 187,
+      "toTick": 187,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 194,
+      "toTick": 194,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 202,
+      "toTick": 202,
+      "action": {
+        "type": "secret",
+        "side": "a",
+        "value": 1013904243
+      }
+    },
+    {
+      "fromTick": 202,
+      "toTick": 202,
+      "action": {
+        "type": "secret",
+        "side": "b",
+        "value": 198677719
+      }
+    },
+    {
+      "fromTick": 336,
+      "toTick": 336,
+      "action": {
+        "type": "continue"
+      }
+    },
+    {
+      "fromTick": 337,
+      "toTick": 337,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 344,
+      "toTick": 344,
+      "action": {
+        "type": "accept",
+        "side": "a"
+      }
+    },
+    {
+      "fromTick": 352,
+      "toTick": 352,
+      "action": {
+        "type": "secret",
+        "side": "a",
+        "value": 3668340012
+      }
+    },
+    {
+      "fromTick": 352,
+      "toTick": 352,
+      "action": {
+        "type": "secret",
+        "side": "b",
+        "value": 2445500224
+      }
+    },
+    {
+      "fromTick": 492,
+      "toTick": 492,
+      "action": {
+        "type": "continue"
+      }
+    }
+  ]
+}

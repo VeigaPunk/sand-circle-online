@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Late afternoon over the market square: dusk sky, the warm horizon, the adobe wall (design/style.md). -->
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#FF6B3A5E" />
+    <path android:pathData="M0,34 H108 V108 H0 Z" android:fillColor="#FF8E4A5C" />
+    <path android:pathData="M0,44 H108 V108 H0 Z" android:fillColor="#FFC4704F" />
+    <path android:pathData="M0,52 H108 V108 H0 Z" android:fillColor="#FFF2A65A" />
+    <!-- Adobe terraces with their shaded lip. -->
+    <path android:pathData="M0,58 H18 V54 H40 V57 H68 V53 H92 V56 H108 V108 H0 Z" android:fillColor="#FFB5583A" />
+    <path android:pathData="M0,66 H108 V108 H0 Z" android:fillColor="#FF8E3F2A" />
+    <path android:pathData="M0,58 H18 V54 H40 V57 H68 V53 H92 V56 H108" android:strokeColor="#FF2A1A14" android:strokeWidth="1.6" android:strokeLineJoin="round" />
+    <path android:pathData="M0,66 H108" android:strokeColor="#FF2A1A14" android:strokeWidth="1.6" />
+</vector>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The Sand Circle</title><link rel="icon" href="./assets/icon.svg"><link rel="stylesheet" href="./style.css"></head>
+<body>
+<canvas id="game" aria-label="The sand pit"></canvas>
+<div id="safe-probe" aria-hidden="true"></div>
+<div id="stage" data-screen="loading">
+
+  <header id="hud" class="hud" hidden>
+    <div class="plate plate-a"><b class="nm" id="hud-name-a">You</b><span class="hp" id="hud-hp-a"></span><span class="sub" id="hud-sub-a"></span></div>
+    <div class="plate plate-mid"><b id="hud-pot">POT 0</b><span id="hud-round"></span><span class="fp" id="hud-fp"></span></div>
+    <div class="plate plate-b"><b class="nm" id="hud-name-b">Rival</b><span class="hp" id="hud-hp-b"></span><span class="sub" id="hud-sub-b"></span></div>
+  </header>
+  <footer id="ticker" class="ticker" hidden></footer>
+
+  <section id="scr-loading" class="screen center-screen">
+    <h1 class="logo small">The Sand Circle</h1>
+    <div class="loadbar"><i id="loadbar"></i></div>
+    <p class="muted">Raking the sand…</p>
+  </section>
+
+  <section id="scr-title" class="screen center-screen" hidden>
+    <h1 class="logo">The Sand Circle</h1>
+    <p class="tag">Stake your coins. Two identical fighters. One swing each, every 0.6 seconds.</p>
+    <div class="menu">
+      <button id="start" class="btn gold big">Play the ladder</button>
+      <button id="btn-duel" class="btn">Two players, <span class="kb-only">one keyboard</span><span class="touch-only">one screen</span></button>
+      <div class="row"><button id="btn-howto" class="btn">How to play</button><button id="btn-ladder" class="btn">Rival ladder</button></div>
+    </div>
+    <p id="title-purse" class="purse-line"></p>
+    <p class="muted foot" id="title-note">Play coins only. They live in this browser and nowhere else.</p>
+    <a id="app-link" class="app-link" href="app/" hidden>Android app</a>
+  </section>
+
+  <section id="scr-howto" class="screen panel-screen" hidden>
+    <div class="panel wide">
+      <h2>How to play</h2>
+      <div class="cols">
+        <div>
+          <h3>The bout</h3>
+          <p>Two bare-fisted fighters with the <b>same health, accuracy and maximum hit</b>. Every 0.6 seconds both swing at once, so nobody gets the first blow. Each swing shows its damage, <span class="z">0</span> included. First to drop loses; if both drop on the same swing, a sudden-death round starts at 10 health each.</p>
+          <h3>The stake</h3>
+          <p>Both wagers sit side by side. Each side accepts once, then a second time on the <b>Are you sure?</b> stage. Change either stake and every accept resets. Winner takes the whole pot.</p>
+        </div>
+        <div>
+          <h3>Fair dice</h3>
+          <p>Each side seals a secret number. Before the bell you see the <b>SHA-256 fingerprint</b> of the combined seed. After the knockout the seed and every roll are revealed, and <b>Verify</b> replays the fight from the seed alone to prove the same result.</p>
+          <h3>Controls</h3>
+          <p class="kb-only"><kbd>↑</kbd>/<kbd>↓</kbd> or <kbd>W</kbd>/<kbd>S</kbd> change your stake (hold <kbd>Shift</kbd> for 10), <kbd>Enter</kbd> or <kbd>Space</kbd> accepts, <kbd>V</kbd> verifies, <kbd>M</kbd> mutes, <kbd>Esc</kbd> backs out (at the stake it asks before you walk away with your purse).<br>
+          Two players: Left uses <kbd>W</kbd>/<kbd>S</kbd> and accepts with <kbd>D</kbd>; Right uses <kbd>↑</kbd>/<kbd>↓</kbd> and accepts with <kbd>←</kbd>.</p>
+          <p class="touch-only">Tap <b>−</b> and <b>+</b> to change your stake, then <b>Accept</b>, and <b>Accept</b> again when it asks <b>Are you sure?</b> After the bout tap <b>Verify the dice</b>. <b>Walk away</b> keeps your purse; <b>♪</b> mutes.<br>
+          Two players share the screen: each taps the buttons on their own side.</p>
+        </div>
+      </div>
+      <div class="row opts">
+        <span class="opts-label">Comfort</span>
+        <button class="btn toggle" id="opt-motion" aria-pressed="false">Reduce motion</button>
+        <button class="btn toggle" id="opt-cb" aria-pressed="false">Colour-blind bars</button>
+        <button class="btn toggle" id="opt-cap" aria-pressed="false">Sound captions</button>
+        <button class="btn" id="opt-coach">Show first-bout tips again</button>
+      </div>
+      <div class="row end"><button class="btn gold" data-back>Back</button></div>
+    </div>
+  </section>
+
+  <section id="scr-ladder" class="screen panel-screen" hidden>
+    <div class="panel wide">
+      <h2>The rival ladder</h2>
+      <p class="muted">Clean out each rival's bankroll to climb. Beat the champion once and the circle is yours.</p>
+      <ol id="ladder-list" class="ladder"></ol>
+      <div class="row end"><button class="btn gold" data-back>Back</button></div>
+    </div>
+  </section>
+
+  <section id="scr-stake" class="screen" hidden>
+    <div class="stake panel">
+      <div class="stake-head">
+        <b id="stage-label">Stage 1 · Make your offer</b>
+        <span id="rung-label" class="muted"></span>
+      </div>
+      <p id="quote" class="quote"></p>
+      <p id="book" class="book"></p>
+      <div class="stake-cols">
+        <div class="side side-a" id="side-a">
+          <h3 id="sa-name">You</h3>
+          <p class="purse">Purse <b id="sa-purse">0</b></p>
+          <div class="wager" id="sa-wager"><button class="btn sq" data-stake="a:-10">−10</button><button class="btn sq" data-stake="a:-1">−1</button><b class="amount" id="sa-stake">0</b><button class="btn sq" data-stake="a:1">+1</button><button class="btn sq" data-stake="a:10">+10</button></div>
+          <p class="risk" id="sa-risk"></p>
+          <div class="lamps"><i id="sa-l1"></i><i id="sa-l2"></i><span id="sa-state"></span></div>
+          <button class="btn gold accept" id="sa-accept" data-accept="a">Accept</button>
+          <details class="secret-box"><summary>Use your own secret number</summary><label class="secret">Secret <input id="sa-secret" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false"><button class="btn tiny" data-reroll="a" title="New random secret" aria-label="New random secret">⟳</button></label></details>
+          <p class="keys" id="sa-keys"></p>
+        </div>
+        <div class="pot">
+          <span>POT</span><b id="pot">0</b><small>Winner takes all</small>
+          <p id="terms" class="terms"></p>
+        </div>
+        <div class="side side-b" id="side-b">
+          <h3 id="sb-name">Rival</h3>
+          <p class="purse"><span id="sb-purse-label">Bankroll</span> <b id="sb-purse">0</b></p>
+          <div class="wager"><button class="btn sq duel-only" data-stake="b:-10">−10</button><button class="btn sq duel-only" data-stake="b:-1">−1</button><b class="amount" id="sb-stake">0</b><button class="btn sq duel-only" data-stake="b:1">+1</button><button class="btn sq duel-only" data-stake="b:10">+10</button></div>
+          <p class="risk duel-only" id="sb-risk"></p>
+          <div class="lamps"><i id="sb-l1"></i><i id="sb-l2"></i><span id="sb-state"></span></div>
+          <button class="btn gold accept duel-only" id="sb-accept" data-accept="b">Accept</button>
+          <details class="secret-box duel-only"><summary>Use your own secret number</summary><label class="secret">Secret <input id="sb-secret" inputmode="numeric" maxlength="10" autocomplete="off" spellcheck="false"><button class="btn tiny" data-reroll="b" title="New random secret" aria-label="New random secret">⟳</button></label></details>
+          <p class="keys" id="sb-keys"></p>
+        </div>
+      </div>
+      <div class="stake-foot">
+        <button class="btn" id="btn-leave">Walk away</button>
+        <span id="closing" class="closing"></span>
+        <button class="btn" id="btn-last" hidden>Verify last bout</button>
+        <button class="btn solo-only" id="btn-ladder2">Ladder</button>
+        <button class="btn duel-only red" id="btn-endduel">Call it a night</button>
+      </div>
+    </div>
+    <div id="confirm" class="confirm panel" role="alertdialog" aria-labelledby="confirm-text" hidden>
+      <p id="confirm-text"></p>
+      <div class="row"><button class="btn red" id="confirm-yes">Walk away</button><button class="btn gold" id="confirm-no">Stay <kbd>Esc</kbd></button></div>
+    </div>
+  </section>
+
+  <section id="scr-seal" class="screen" hidden>
+    <div class="seal panel" id="seal-card">
+      <h3>Secrets sealed</h3>
+      <p class="muted">Both secret numbers are sealed in. This is the seal's fingerprint (SHA-256), like a wax stamp on an envelope:</p>
+      <code id="seal-fp" class="fp-big"></code>
+      <p class="muted small">The seed inside stays hidden until the knockout. Then Verify opens it and checks the stamp still matches.</p>
+    </div>
+  </section>
+
+  <section id="scr-result" class="screen" hidden>
+    <div class="result panel">
+      <h2 id="res-title"></h2>
+      <p id="res-sub"></p>
+      <p id="res-quote" class="quote"></p>
+      <dl class="facts" id="res-facts"></dl>
+      <div class="row"><button class="btn" id="btn-verify">Verify the dice <kbd>V</kbd></button><button class="btn gold" id="btn-continue">Continue <kbd>Enter</kbd></button></div>
+    </div>
+  </section>
+
+  <section id="scr-verify" class="screen panel-screen" hidden>
+    <div class="panel wide verify">
+      <h2>Verify the dice</h2>
+      <dl class="algo">
+        <dt>Seed</dt><dd><code id="vf-seed"></code></dd>
+        <dt>Fingerprint shown before the bell</dt><dd><code id="vf-fp"></code></dd>
+        <dt>Fingerprint recomputed now</dt><dd><code id="vf-fp2"></code> <b id="vf-fp-ok"></b></dd>
+        <dt>Method</dt><dd id="vf-algo"></dd>
+        <dt>Replay from the seed alone</dt><dd id="vf-replay"></dd>
+      </dl>
+      <div class="logwrap"><table class="log"><thead><tr><th>Swing</th><th id="vf-ha">You</th><th></th><th id="vf-hb">Rival</th><th></th><th>Health</th></tr></thead><tbody id="vf-log"></tbody></table></div>
+      <div class="row end"><button class="btn" id="btn-copy">Copy seed</button><button class="btn gold" data-back>Close <kbd>Esc</kbd></button></div>
+    </div>
+  </section>
+
+  <section id="scr-end" class="screen center-screen" hidden>
+    <div class="panel endcard">
+      <p class="rank" id="end-rank"></p>
+      <h2 id="end-title"></h2>
+      <p id="end-sub"></p>
+      <dl class="facts" id="end-facts"></dl>
+      <div class="row"><button class="btn" id="btn-end-verify">Verify last bout</button><button class="btn gold" id="btn-end-again">Play again</button><button class="btn" id="btn-end-title">Title</button></div>
+    </div>
+  </section>
+
+  <div id="banner" class="banner" hidden><b id="banner-big"></b><span id="banner-small"></span></div>
+  <div id="callout" class="callout" hidden></div>
+  <div id="coach" class="coach" role="note" hidden><span id="coach-text"></span><div class="coach-foot"><b id="coach-step"></b><button class="btn tiny" id="coach-skip">Skip tips</button></div></div>
+  <div id="caption" class="caption" aria-live="polite" hidden></div>
+  <button id="mute" class="mute" aria-label="Mute sound" title="Mute (M)">♪</button>
+</div>
+<script type="module" src="./client.js"></script>
+</body></html>

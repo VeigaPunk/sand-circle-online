@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "failures": [],
+  "sha256": {
+    "checked": 1000,
+    "ok": true
+  },
+  "fights": {
+    "n": 20000,
+    "aWins": 10030,
+    "bWins": 9970,
+    "aWinRate": 0.5015,
+    "tolerance": 0.015,
+    "sigma": 0.0035355339059327377,
+    "fairnessOk": true,
+    "suddenDeathFights": 963,
+    "suddenDeathRate": 0.04815,
+    "suddenDeathRestarts": 1075,
+    "meanRounds": 17.6936,
+    "maxRounds": 45,
+    "swings": 707744,
+    "zeroSwings": 388478,
+    "zeroShare": 0.5488962110593661,
+    "longestZeroRun": 20
+  },
+  "replay": {
+    "compared": 20000,
+    "ok": true
+  },
+  "verify": {
+    "ok": true
+  },
+  "invariants": {
+    "identicalFighters": true,
+    "bothSwing": true,
+    "hpNonNegative": true,
+    "coinsIntegerNonNegative": true
+  },
+  "acceptReset": {
+    "stage1SideA": true,
+    "stage1SideB": true,
+    "stage2OneSide": true,
+    "ok": true
+  },
+  "randomSessions": {
+    "sessions": 300,
+    "ticks": 1392811,
+    "matches": 888,
+    "finished": 109,
+    "ok": true
+  },
+  "routes": {
+    "reference": {
+      "steps": 56,
+      "ticks": 1886,
+      "phase": "won",
+      "result": "win",
+      "winners": [
+        "player-1"
+      ],
+      "invalidSteps": 0,
+      "ok": true
+    },
+    "weak": {
+      "steps": 15,
+      "ticks": 2292,
+      "phase": "closed",
+      "result": "loss",
+      "winners": [],
+      "purse": 90,
+      "startPurse": 100,
+      "matches": 3,
+      "losses": 2,
+      "stakedLoss": true,
+      "invalidSteps": 0,
+      "ok": true
+    },
+    "idle": {
+      "steps": 0,
+      "ticks": 1800,
+      "phase": "closed",
+      "result": "loss",
+      "winners": [],
+      "ok": true
+    }
+  }
+}
