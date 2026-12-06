@@ -17,10 +17,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1a0f0b;color:var(--in
 .panel h2{margin:0 0 8px;font-size:24px;letter-spacing:.5px}
 .panel h3{margin:8px 0 4px;font-size:15px;color:var(--wall);text-transform:uppercase;letter-spacing:1px}
 .panel p{margin:0 0 6px}
-.wide{width:820px;max-height:500px;display:flex;flex-direction:column}
+.wide{width:820px;max-height:520px;display:flex;flex-direction:column;overflow-y:auto}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;font-weight:600;font-size:14px}
 .row{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px}
 .row.end{justify-content:flex-end}
+.row.spread{justify-content:space-between}
 .btn{font:700 15px "Trebuchet MS",Verdana,sans-serif;color:var(--ink);background:linear-gradient(#fbf1da,#e3c991);border:3px solid var(--ink);border-radius:4px;padding:7px 14px;box-shadow:inset 0 -3px 0 #0002,2px 2px 0 #0007;cursor:pointer;white-space:nowrap}
 .btn:hover:not(:disabled){filter:brightness(1.08)}
 .btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:inset 0 -1px 0 #0002}
@@ -98,6 +99,7 @@ kbd{display:inline-block;font:700 11px "Courier New",monospace;background:#fff8;
 /* seal */
 .seal{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:640px;text-align:center;animation:drop .35s cubic-bezier(.2,1.6,.4,1)}
 .fp-big{display:block;font:700 15px "Courier New",monospace;word-break:break-all;background:var(--ink);color:var(--gold);padding:8px 10px;border-radius:4px;margin:6px 0}
+.seal b{color:var(--ink)}
 @keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}
 
 /* fight HUD */
@@ -141,11 +143,18 @@ kbd{display:inline-block;font:700 11px "Courier New",monospace;background:#fff8;
 .rank{font:700 13px "Courier New",monospace;letter-spacing:3px;color:var(--wall);margin:0}
 
 /* verify */
-.verify{width:880px}
-.algo{display:grid;grid-template-columns:230px 1fr;gap:3px 12px;margin:0 0 8px;font-size:13px}
-.algo dt{color:var(--muted);font-weight:600}.algo dd{margin:0;word-break:break-all}
-.algo code{font:700 12px "Courier New",monospace}
+.verify{width:860px}
+.verdict{font-size:14px;font-weight:600}
+.verdict b{font-size:17px}
+.algo{display:grid;grid-template-columns:250px 1fr;gap:3px 12px;margin:0 0 6px;font-size:13px}
+.algo dt{color:var(--muted);font-weight:600}.algo dd{margin:0}
+.algo code{font:700 12px "Courier New",monospace;word-break:break-all}
+.parts{display:block;color:var(--muted);font-weight:600}
+.method{margin:0 0 8px;font-size:13px;font-weight:600}
+.method summary{color:var(--wall);font-weight:700}
+.method p{margin:4px 0 0}
 .ok{color:#2f8a1f}.bad{color:var(--dmg)}
+.algo .ok,.algo .bad{white-space:nowrap}
 .logwrap{flex:1;min-height:120px;overflow:auto;border:2px solid var(--ink);background:#fffbe9;user-select:text;-webkit-user-select:text}
 .log{width:100%;border-collapse:collapse;font:600 12px "Courier New",monospace}
 .log th{position:sticky;top:0;background:var(--ink);color:var(--paper);padding:3px 6px;text-align:left}
@@ -163,11 +172,11 @@ kbd{display:inline-block;font:700 11px "Courier New",monospace;background:#fff8;
 .book{margin:0 0 4px!important;font-size:13px;font-weight:600;color:var(--muted)}
 .risk{margin:0;font-size:13px;font-weight:600;color:var(--muted);min-height:17px}
 .secret-box{font-size:12px;font-weight:600;color:var(--muted)}
-.secret-box summary{cursor:pointer;list-style:none;padding:2px 4px;border-radius:3px}
-.secret-box summary::-webkit-details-marker{display:none}
-.secret-box summary::before{content:'▸ '}
-.secret-box[open] summary::before{content:'▾ '}
-.secret-box summary:focus-visible{outline:2px solid var(--gold2)}
+.secret-box summary,.method summary{cursor:pointer;list-style:none;padding:2px 4px;border-radius:3px}
+.secret-box summary::-webkit-details-marker,.method summary::-webkit-details-marker{display:none}
+.secret-box summary::before,.method summary::before{content:'▸ '}
+.secret-box[open] summary::before,.method[open] summary::before{content:'▾ '}
+.secret-box summary:focus-visible,.method summary:focus-visible{outline:2px solid var(--gold2)}
 .secret-box .secret{margin-top:4px;color:var(--ink)}
 #btn-leave.gold{animation:coachpulse 1.1s ease-in-out infinite}
 
@@ -181,8 +190,7 @@ kbd{display:inline-block;font:700 11px "Courier New",monospace;background:#fff8;
 .coach-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
 .coach::before{content:'';position:absolute;left:calc(var(--ax,50%) - 9px);top:-12px;border:9px solid transparent;border-top:0;border-bottom:12px solid var(--gold2)}
 .coach.above::before{top:auto;bottom:-12px;border-bottom:0;border-top:12px solid var(--gold2)}
-.coach.side{width:220px}
-.coach.side::before{left:-12px;top:calc(var(--ay,50%) - 9px);border:9px solid transparent;border-left:0;border-right:12px solid var(--gold2)}
+.coach.free::before{display:none}
 .coach-target{outline:3px solid var(--gold);outline-offset:3px;animation:coachpulse 1.1s ease-in-out infinite}
 @keyframes coachpulse{50%{outline-offset:7px;outline-color:#f2c14e66}}
 
@@ -216,10 +224,12 @@ body.calm .amount.bump{transform:none}
   #stage .btn.sq,#stage .btn.tiny{min-width:calc(44px / var(--s,1))}
   #stage .mute{width:calc(44px / var(--s,1));height:calc(44px / var(--s,1))}
   #stage .secret-box summary{min-height:calc(44px / var(--s,1));display:flex;align-items:center;justify-content:center}
+  #stage .method summary{min-height:calc(44px / var(--s,1));display:flex;align-items:center}
   #stage .keys{display:none}
   #stage:not(.portrait) .stake{top:6px;left:6px;width:auto;right:calc(14px + 44px / var(--s,1));padding:6px 12px}
   #stage:not(.portrait) .side{gap:4px;padding:6px 10px}
-  #stage:not(.portrait)[data-screen=stake] .mute{top:6px;bottom:auto}
+  #stage:not(.portrait)[data-screen=stake] .mute,#stage:not(.portrait)[data-overlay] .mute{top:6px;bottom:auto}
+  #stage:not(.portrait) .verify{width:820px}
 }
 
 /* narrow portrait (phones): arena across the top, interface in a 400-wide column below it */
@@ -228,6 +238,7 @@ body.calm .amount.bump{transform:none}
 #stage.portrait .btn.sq,#stage.portrait .btn.tiny{min-width:calc(44px / var(--s,1))}
 #stage.portrait .mute,#stage.portrait[data-screen=fight] .mute{width:calc(44px / var(--s,1));height:calc(44px / var(--s,1));top:8px;bottom:auto}
 #stage.portrait .secret-box summary{min-height:calc(44px / var(--s,1));display:flex;align-items:center;justify-content:center}
+#stage.portrait .method summary{min-height:calc(44px / var(--s,1));display:flex;align-items:center}
 #stage.portrait .keys{display:none}
 #stage.portrait .logo{font-size:44px;-webkit-text-stroke-width:2px;text-shadow:4px 4px 0 var(--ink)}
 #stage.portrait .tag{font-size:16px;padding:0 10px}
@@ -240,18 +251,30 @@ body.calm .amount.bump{transform:none}
 #stage.portrait .pot small,#stage.portrait kbd,#stage.portrait .secret-box{font-size:12px}
 #stage.portrait .facts{grid-template-columns:max-content minmax(0,1fr)}
 #stage.portrait .facts dd{overflow-wrap:anywhere}
+#stage.portrait .facts .full{grid-column:1/-1;text-align:center}
 #stage.portrait .stake-head{flex-direction:column;align-items:flex-start;gap:0;font-size:17px}
 #stage.portrait .stake-cols{grid-template-columns:1fr 1fr;grid-template-areas:"a a" "pot b";gap:6px}
 #stage.portrait[data-mode=duel] .stake-cols{grid-template-areas:"a a" "pot pot" "b b"}
 #stage.portrait[data-mode=duel] .pot{flex-direction:row;flex-wrap:wrap;gap:4px 10px}
 #stage.portrait[data-mode=duel] .pot .terms{flex-basis:100%;margin-top:0!important}
+/* two players on a phone: both stake boxes and both Accepts on screen at once */
+#stage.portrait[data-mode=duel] .stake-head{flex-direction:row;align-items:baseline}
+#stage.portrait[data-mode=duel] .side{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:4px 8px}
+#stage.portrait[data-mode=duel] .side>*{flex:0 0 100%}
+#stage.portrait[data-mode=duel] .side h3,#stage.portrait[data-mode=duel] .side .purse,#stage.portrait[data-mode=duel] .side .lamps,#stage.portrait[data-mode=duel] .side .accept{flex:0 0 auto}
+#stage.portrait[data-mode=duel] .wager{justify-content:center}
+#stage.portrait[data-mode=duel] .risk{text-align:center}
+#stage.portrait[data-mode=duel] .lamps span{display:none}
+#stage.portrait[data-mode=duel] .pot{padding:4px 6px}
+#stage.portrait[data-mode=duel] .pot b{font-size:30px}
 #stage.portrait .side-a{grid-area:a}
 #stage.portrait .side-b{grid-area:b}
 #stage.portrait .pot{grid-area:pot;padding:8px 6px}
 #stage.portrait .pot b{font-size:38px}
 #stage.portrait .lamps{height:auto;min-height:22px}
 #stage.portrait .lamps span{min-width:0}
-#stage.portrait .stake-foot{flex-wrap:wrap}
+#stage.portrait .stake-foot{flex-wrap:wrap;gap:6px}
+#stage.portrait .stake-foot .btn{padding:7px 10px}
 #stage.portrait .confirm{top:calc(var(--arena-h) + 40px);width:calc(100% - 24px)}
 #stage.portrait .panel-screen{align-items:flex-start;padding:8px}
 #stage.portrait .wide{width:100%;max-height:100%;overflow-y:auto}
@@ -260,6 +283,8 @@ body.calm .amount.bump{transform:none}
 #stage.portrait .ladder li .st{grid-column:3}
 #stage.portrait .seal,#stage.portrait .result{left:6px;right:6px;width:auto;top:calc(var(--arena-h) + 8px);transform:none;animation-name:dropp}
 @keyframes dropp{from{transform:translateY(-30px);opacity:0}}
+/* the first-bout tip rings the seal card: the ring's pulse must not replay the card's drop */
+#stage.portrait .seal.coach-target{animation-name:coachpulse}
 #stage.portrait .verify{width:100%}
 #stage.portrait .algo{grid-template-columns:1fr;font-size:14px}
 #stage.portrait .center-screen{padding:8px}
@@ -270,7 +295,7 @@ body.calm .amount.bump{transform:none}
 #stage.portrait .plate-mid{grid-area:m;padding:4px 10px}
 #stage.portrait .plate .sub{font-size:13px}
 #stage.portrait .plate-mid .fp{font-size:12px}
-#stage.portrait .ticker{top:calc(var(--arena-h) + 128px);bottom:auto;height:auto;flex-wrap:wrap;background:none;padding:4px 8px;font-size:15px}
+#stage.portrait .ticker{top:calc(var(--arena-h) + 144px);bottom:auto;height:auto;flex-wrap:wrap;background:none;padding:4px 8px;font-size:15px}
 #stage.portrait .banner,#stage.portrait[data-screen=stake] .banner{top:calc(var(--arena-h) * 0.18);bottom:auto}
 #stage.portrait .banner b{font-size:36px;-webkit-text-stroke-width:2px;text-shadow:3px 3px 0 var(--ink)}
 #stage.portrait .banner span{font-size:14px;max-width:380px}

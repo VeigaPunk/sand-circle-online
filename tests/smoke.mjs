@@ -121,7 +121,7 @@ try {
   await page.keyboard.press('KeyV');
   await page.waitForTimeout(400);
   await shot('08-verify');
-  report.verify = await page.evaluate(() => document.getElementById('vf-replay').textContent);
+  report.verify = await page.evaluate(() => `${document.getElementById('vf-verdict').textContent} | ${document.getElementById('vf-replay').textContent}`);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Enter');
   const s2 = await until(s => !['result'].includes(s.logicPhase), 5000, 'after continue');

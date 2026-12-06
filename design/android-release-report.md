@@ -2,6 +2,8 @@
 
 Only checks that actually ran are listed. First release: 1.0.0 (version code 1), 2026-12-06.
 
+This report is the record of the first release. 1.0.1 (version code 2) followed the same day with interface fixes only (rules, dice and save format unchanged); what changed for players is in `tools/release-notes/1.0.1.md` and on the release page.
+
 ## What ships
 
 - Public repository `VeigaPunk/sand-circle-online`: the tree of `main`, one commit per publish (`tools/publish.sh`).

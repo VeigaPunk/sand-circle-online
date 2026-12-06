@@ -20,6 +20,11 @@
 #      download page) must exist there. This keeps the app and the site on the same game
 #      build, so a bout played in the app verifies the same way as one on the website.
 #      Publish the site first with tools/publish.sh.
+#   4. the APK asks for any Android permission other than VIBRATE. The release notes and the
+#      download page tell people the app cannot use the internet; this keeps that true.
+#
+# The notes are written here. What changed in a version comes from
+# tools/release-notes/<versionName>.md when that file exists (a short list for players).
 #
 # The release is public, not a draft and not a prerelease, and names the single asset
 # sand-circle.apk, downloadable from
@@ -97,6 +102,12 @@ if [ "$cert" != "$expected_cert" ]; then
     "updates only install over an existing app when signed with the same key"
 fi
 
+extra_perms=$(printf '%s\n' "$badging" | sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p" \
+  | grep -v -e '^android\.permission\.VIBRATE$' -e '\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$' | tr '\n' ' ' || true)
+if [ -n "$extra_perms" ]; then
+  refuse "$apk asks for more than the vibration permission: $extra_perms"
+fi
+
 tag_exists=
 if gh api "repos/$repo/git/ref/tags/$tag" >/dev/null 2>&1; then tag_exists=1; fi
 if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then tag_exists=1; fi
@@ -152,35 +163,35 @@ fi
 size=$(wc -c < "$apk")
 sha=$(sha256sum "$apk" | cut -d' ' -f1)
 notes=$tmp/notes.md
+# GitHub keeps line breaks in release notes, so every paragraph is one line.
+changes=
+if [ -f "tools/release-notes/$version.md" ]; then
+  changes=$(printf '## New in %s\n\n%s' "$version" "$(cat "tools/release-notes/$version.md")")
+fi
 cat > "$notes" <<EOF
-# The Sand Circle $version
+The Sand Circle is a staked boxing bout decided by fair dice: set your stake, both sides accept twice, then two identical fighters trade blows until one drops. The dice are sealed before the bell, and after the knockout Verify opens the seal and replays the whole fight so you can check it. Play solo up a ladder of four rivals, or two players on one phone. Play coins only; they never leave the phone.
 
-The Sand Circle is a staked boxing bout decided by fair dice: set your stake, both sides
-accept twice, then two identical fighters trade blows until one drops. After the knockout,
-Verify replays the whole fight from the revealed seed. Play solo up a ladder of four rivals,
-or two players on one phone. Play coins only; they never leave the phone.
+${changes:+$changes
 
-The same game in the browser:
-https://veigapunk.github.io/sand-circle-online/
+}## Install
 
-Requires Android 8.0 or later. The app needs no internet connection.
-
-## Install
-
-1. Download sand-circle.apk on the phone:
-   https://github.com/$repo/releases/latest/download/sand-circle.apk
+1. On the phone, download **sand-circle.apk**: https://github.com/$repo/releases/latest/download/sand-circle.apk
 2. Open the downloaded file.
-3. When Android asks, allow your browser or file app to install unknown apps.
-4. Tap Install.
+3. When Android asks, allow your browser or file app to install unknown apps, then tap Install.
 
-Updates install over an existing copy because they are signed with the same key; there is no
-need to uninstall the old version first.
+Needs Android 8.0 or later. An update installs over the copy you have and keeps your purse; there is no need to uninstall first. Step-by-step help: https://veigapunk.github.io/sand-circle-online/app/
+
+## What the app can do on your phone
+
+It has no internet permission, so it cannot send or fetch anything; everything it needs is inside it. Its one permission is vibration, for the buzz on a heavy blow. No ads, no account.
+
+The same game in the browser: https://veigapunk.github.io/sand-circle-online/
 
 ## Verify the download
 
 - Version: $version (version code $version_code)
-- File SHA-256: $sha
-- Signing certificate SHA-256: $expected_cert
+- File SHA-256: \`$sha\`
+- Signing certificate SHA-256: \`$expected_cert\`
 
 A file with this SHA-256 and this signing certificate is the build published here.
 EOF

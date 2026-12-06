@@ -88,7 +88,7 @@ export function renderStake(v, ui) {
   $('stage-label').classList.toggle('s2', s2);
   const rival = v.config.ladder[v.rung];
   $('rung-label').textContent = duel ? 'Same-screen duel' : `Rung ${v.rung + 1} of ${v.config.ladder.length} · ${rival.name}`;
-  $('quote').innerHTML = ui.quote ? `<b>${esc(ui.quoteWho)}:</b> “${esc(ui.quote)}”` : (duel ? 'Each player sets a stake and confirms with their own key.' : esc(rival.blurb));
+  $('quote').innerHTML = ui.quote ? `<b>${esc(ui.quoteWho)}:</b> “${esc(ui.quote)}”` : (duel ? 'Each player sets a stake, then accepts<span class="kb-only"> with their own key</span>.' : esc(rival.blurb));
   $('book').textContent = duel ? '' : rivalBook(v);
   $('sa-name').textContent = a.name; $('sb-name').textContent = b.name;
   $('sa-purse').textContent = a.purse; $('sb-purse').textContent = b.purse;
@@ -183,27 +183,34 @@ export function renderResult(v, quote, quoteWho) {
   if (duel) { h.textContent = `${winName} takes the pot!`; h.className = 'win'; }
   else if (w === 'a') { h.textContent = `You win ${coins(m.pot)}!`; h.className = 'win'; }
   else { h.textContent = `${winName} takes the pot`; h.className = 'lose'; }
-  $('res-sub').textContent = w === 'a' || duel ? `${coins(m.pot - m.stakes[w])} won on a ${coins(m.stakes[w])} stake.` : `You lost your ${coins(m.stakes.a)} stake.`;
+  $('res-sub').textContent = w === 'a' || duel ? `${coins(m.pot - m.stakes[w])} won on a stake of ${m.stakes[w]}.` : `You lost your stake of ${coins(m.stakes.a)}.`;
   $('res-quote').innerHTML = quote ? `<b>${esc(quoteWho)}:</b> “${esc(quote)}”` : '';
   const zeros = m.log.reduce((n, e) => n + (e.a.dmg === 0) + (e.b.dmg === 0), 0);
   $('res-facts').innerHTML = [
     ['Swings', m.round], ['Zeros rolled', `${zeros} of ${m.round * 2}`], ['Sudden deaths', m.suddenDeaths],
     [duel ? v.sides.a.name + ' purse' : 'Your purse', v.sides.a.purse], [duel ? v.sides.b.name + ' purse' : v.sides.b.name + ' bankroll', v.sides.b.purse],
-    ['Seed', `${m.seed.length > 34 ? m.seed.slice(0, 34) + '…' : m.seed}`],
-  ].map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`).join('');
+    ['Seed', `${m.seed.length > 34 ? m.seed.slice(0, 34) + '…' : m.seed}`, 'full'],
+  ].map(([k, val, cls]) => `<dt${cls ? ` class="${cls}"` : ''}>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ''}>${esc(val)}</dd>`).join('');
 }
 
 // ---------- verify ----------
+// The verdict comes first in plain words; the rows under it are the evidence, and the exact
+// method sits in a fold-out for anyone who wants to repeat the check with their own tools.
 export function renderVerify(v, check, hash) {
-  const m = v.match, cfg = v.config, f = cfg.fighter;
+  const m = v.match, cfg = v.config, f = cfg.fighter, r = check.replay, { a, b } = v.sides;
   const ok = b => b ? '<span class="ok">✓ match</span>' : '<span class="bad">✗ MISMATCH</span>';
+  const whose = s => s.name === 'You' ? 'your' : `${esc(s.name)}'s`;
+  $('vf-verdict').innerHTML = check.ok
+    ? `<b class="ok">✓ The dice are honest.</b> The seed sealed before the bell gives the same fingerprint you were shown, and replaying the bout from that seed alone gives the same ${r.rounds} swings and the same winner.`
+    : '<b class="bad">✗ The dice do not match.</b> See the rows marked ✗ below.';
   $('vf-seed').textContent = m.seed;
+  const [, no, sa, sb, more] = m.seed.split(':');
+  $('vf-parts').innerHTML = sb !== undefined && more === undefined ? `bout ${esc(no)} · ${whose(a)} number ${esc(sa)} · ${whose(b)} number ${esc(sb)}` : '';
   $('vf-fp').textContent = m.fingerprint;
   $('vf-fp2').textContent = hash;
   $('vf-fp-ok').innerHTML = ok(check.fingerprintOk);
-  $('vf-algo').innerHTML = `Fingerprint: <b>${esc(cfg.hashName)}</b> of the seed string. Dice: <b>${esc(cfg.prngName)}</b>, its four 32-bit words taken from ${esc(cfg.hashName)}(seed + "|rng"). Every swing draws two numbers u in [0, 2³²): it hits if u/2³² &lt; ${f.accuracy}, and a hit deals 1 + ⌊u/2³² × ${f.maxHit}⌋. Order per round: ${esc(v.sides.a.name)} accuracy, ${esc(v.sides.a.name)} damage, ${esc(v.sides.b.name)} accuracy, ${esc(v.sides.b.name)} damage. Both fighters: ${f.hp} health, accuracy ${f.accuracy}, max hit ${f.maxHit}.`;
-  const r = check.replay;
-  $('vf-replay').innerHTML = `${r.rounds} swings replayed · roll log ${ok(check.logOk)} · winner ${esc(v.sides[r.winner]?.name ?? '?')} ${ok(check.winnerOk)}${check.ok ? ' — <b class="ok">the dice are honest</b>' : ''}`;
+  $('vf-algo').innerHTML = `The fingerprint is the <b>${esc(cfg.hashName)}</b> hash of the seed text; any ${esc(cfg.hashName)} tool gives the same value. The dice are the <b>${esc(cfg.prngName)}</b> generator, its four 32-bit words taken from ${esc(cfg.hashName)}(seed + "|rng"). Every swing draws two numbers u from 0 up to 2³²: it hits if u/2³² &lt; ${f.accuracy}, and a hit deals 1 + ⌊u/2³² × ${f.maxHit}⌋. Order in every round: ${whose(a)} accuracy, ${whose(a)} damage, ${whose(b)} accuracy, ${whose(b)} damage. Both fighters: ${f.hp} health, accuracy ${f.accuracy}, hardest hit ${f.maxHit}.`;
+  $('vf-replay').innerHTML = `${r.rounds} swings replayed · every roll ${ok(check.logOk)} · winner ${esc(v.sides[r.winner]?.name ?? '?')} ${ok(check.winnerOk)}`;
   $('vf-ha').textContent = v.sides.a.name; $('vf-hb').textContent = v.sides.b.name;
   const u = x => (x / 4294967296).toFixed(4);
   const cell = s => `<td>${u(s.u[0])} ${s.dmg > 0 ? '<span class="h">hit</span>' : '<span class="m">miss</span>'}</td><td class="${s.dmg > 0 ? 'h' : 'm'}">${s.dmg}</td>`;
@@ -248,39 +255,38 @@ export function renderEnd(v, save, freshNext = false) {
 }
 
 // ---------- first-run coach ----------
-// A bubble anchored to one control, with a pulsing ring on the control itself. Positions come
-// from the live layout, so the same steps work in the landscape stage and the portrait column.
+// A bubble under one control (above it when there is no room below), with a pulsing ring on
+// the control itself. Positions come from the live layout, so the same steps work in the
+// landscape stage and the portrait column. `spot` is a free area of the stage ({x, y, w, h} in
+// stage units): a tip that would otherwise sit on the very things it explains is parked at the
+// bottom of it, without an arrow; with `always` unset that happens only when there is no room
+// under the control.
 let coachEl = null, coachSig = '';
-export function coach(step, total, text, anchor, prefer = 'below') {
+export function coach(step, total, text, anchor, spot = null, always = false) {
   const box = $('coach');
   if (!text || !anchor || !anchor.offsetParent) { hideCoach(); return; }
   // The anchor's live position is part of the key, so the tip follows panels that animate in.
   const a = stageBox(anchor);
-  const sig = `${step}|${text}|${anchor.id}|${prefer}|${Math.round(a.x)},${Math.round(a.y)}|${a.sw}x${a.sh}`;
+  const sig = `${step}|${text}|${anchor.id}|${Math.round(a.x)},${Math.round(a.y)}|${a.sw}x${a.sh}|${spot ? [spot.x, spot.y, spot.w, spot.h].map(Math.round) : ''}|${always}`;
   if (sig === coachSig && !box.hidden) return;
   coachSig = sig;
   if (coachEl !== anchor) { coachEl?.classList.remove('coach-target'); anchor.classList.add('coach-target'); coachEl = anchor; }
   $('coach-step').textContent = total ? `Tip ${step} of ${total}` : 'Tip';
   $('coach-text').textContent = text;
   box.hidden = false;
-  box.classList.remove('above', 'side');
+  box.classList.remove('above', 'free');
+  box.style.width = '';
   let bw = box.offsetWidth, bh = box.offsetHeight;
   const fitsBelow = a.y + a.h + 14 + bh <= a.sh - 4, fitsAbove = a.y - bh - 14 >= 4;
-  // An 'above' tip with no room above sits beside its anchor (narrower) instead of dropping
-  // over the buttons below it.
-  if (prefer === 'above' && !fitsAbove) {
-    box.classList.add('side');
+  if (spot && (always || !fitsBelow)) {
+    box.classList.add('free');
+    box.style.width = `${Math.min(300, spot.w - 8)}px`;
     bw = box.offsetWidth; bh = box.offsetHeight;
-    if (a.x + a.w + 14 + bw <= a.sw - 4) {
-      box.style.left = `${a.x + a.w + 14}px`;
-      box.style.top = `${Math.max(4, Math.min(a.sh - bh - 4, a.y + a.h / 2 - bh / 2))}px`;
-      box.style.setProperty('--ay', `${Math.max(14, Math.min(bh - 14, a.y + a.h / 2 - parseFloat(box.style.top)))}px`);
-      return;
-    }
-    box.classList.remove('side');
-    bw = box.offsetWidth; bh = box.offsetHeight;
+    box.style.left = `${spot.x + (spot.w - bw) / 2}px`;
+    box.style.top = `${Math.max(4, spot.y + spot.h - bh - 6)}px`;
+    return;
   }
-  const below = prefer === 'below' ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow;
+  const below = fitsBelow || !fitsAbove;
   const x = Math.max(6, Math.min(a.sw - bw - 6, a.x + a.w / 2 - bw / 2));
   box.style.left = `${x}px`;
   box.style.top = `${below ? a.y + a.h + 12 : a.y - bh - 12}px`;

@@ -119,22 +119,32 @@ function coachRestart() {
   try { localStorage.removeItem(COACH_KEY); } catch {}
   sfx('uiMove');
 }
+// Free areas where a tip can sit without covering what it explains: the arena above the portrait
+// panel, the empty lower half of the rival's column in the landscape stake window, the sand
+// beside the landscape result card.
+const arenaSpot = () => { const { sw } = UI.stageBox($('stage')); return { x: 0, y: 0, w: sw, h: sw * 540 / 960 }; };
+const stakeSpot = () => portrait ? arenaSpot() : UI.stageBox($('side-b'));
+const resultSpot = () => {
+  if (portrait) return arenaSpot();
+  const r = UI.stageBox($('result-card'));
+  return { x: r.x + r.w + 4, y: r.y, w: r.sw - r.x - r.w - 8, h: r.h };
+};
 function updateCoach(now) {
   if (!coachOn || screen !== 'game' || overlay || view.mode !== 'solo' || !$('confirm').hidden) return UI.hideCoach();
   const ph = view.phase, a = view.sides.a, rival = view.sides.b.name.split(' ')[0];
   if (coachSeen.result && ph !== 'result') return coachDone();
   if (ph === 'stake') {
     if (view.stage === 1 && a.accept < 1) {
-      if (!view.terms.ok) return UI.coach(1, 3, `${view.terms.reason} Change your stake until the line in the middle turns green.`, $('sa-wager'), 'above');
+      if (!view.terms.ok) return UI.coach(1, 3, `${view.terms.reason} Change your stake until the terms are agreeable.`, $('sa-wager'), stakeSpot(), true);
       if (!coachSeen.shownAt) coachSeen.shownAt = now;
-      if (!coachSeen.touched && now - coachSeen.shownAt < 6000) return UI.coach(1, 3, `Set your stake: the coins you risk. Use − and +${touchFirst ? '' : ' (or ↑ ↓)'}. The winner takes the whole pot in the middle.`, $('sa-wager'), 'above');
-      return UI.coach(2, 3, `Happy with ${a.stake}? Accept. ${rival} accepts too when the terms suit.`, $('sa-accept'), 'above');
+      if (!coachSeen.touched && now - coachSeen.shownAt < 6000) return UI.coach(1, 3, `Set your stake: the coins you risk. Use − and +${touchFirst ? '' : ' (or ↑ ↓)'}. The winner takes the whole pot in the middle.`, $('sa-wager'), stakeSpot(), true);
+      return UI.coach(2, 3, `Happy with ${a.stake}? Accept. ${rival} accepts too when the terms suit.`, $('sa-accept'), stakeSpot(), true);
     }
-    if (view.stage === 2 && a.accept < 2) return UI.coach(3, 3, 'Are you sure? Accept once more to seal the deal. Change a stake now and both accepts reset.', $('sa-accept'), 'above');
+    if (view.stage === 2 && a.accept < 2) return UI.coach(3, 3, 'Are you sure? Accept once more to seal the deal. Change a stake now and both accepts reset.', $('sa-accept'), stakeSpot(), true);
     return UI.hideCoach();
   }
   if (ph === 'commit' || ph === 'intro') return UI.coach(0, 0, 'This fingerprint locks the dice before the bell: nobody can change them now.', $('seal-card'));
-  if (ph === 'result') { coachSeen.result = true; return UI.coach(0, 0, 'Verify replays every roll from the revealed seed and proves the fight was fair.', $('btn-verify')); }
+  if (ph === 'result') { coachSeen.result = true; return UI.coach(0, 0, 'Verify replays every roll from the revealed seed and proves the fight was fair.', $('btn-verify'), resultSpot()); }
   UI.hideCoach();
 }
 
@@ -234,7 +244,7 @@ function onEvent(e) {
     case 'round': onRound(e); break;
     case 'ko':
       if (e.loser === 'double') { UI.banner('DOUBLE KNOCKOUT!', 'Both fighters are down', 'red', 2000); sfx('doubleKo'); announce('doubleKo'); }
-      else { UI.banner('K.O.!', `${view.sides[e.loser].name} is down`, '', 2000); sfx('koThud'); announce('ko', { name: view.sides[e.loser === 'a' ? 'b' : 'a'].name }); }
+      else { const down = view.sides[e.loser].name; UI.banner('K.O.!', down === 'You' ? 'You are down' : `${down} is down`, '', 2000); sfx('koThud'); announce('ko', { name: view.sides[e.loser === 'a' ? 'b' : 'a'].name }); }
       sfx('crowdCheer', { level: 1, delay: 0.15 }); buzz([30, 40, 30], 180); break;
     case 'suddenDeath':
       UI.banner('SUDDEN DEATH', `Both back up at ${L.config.suddenDeathHp} health`, 'red', 2200); announce('suddenDeath'); sfx('suddenDeath'); break;
@@ -299,6 +309,7 @@ function layout() {
   closeConfirm();
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
   UI.showScreens(list, data);
+  $('stage').toggleAttribute('data-overlay', !!overlay);
   const inBout = screen === 'game' && !overlay && ['commit', 'intro', 'fight', 'ko', 'suddenDeath', 'result'].includes(view.phase);
   $('hud').hidden = !inBout;
   $('ticker').hidden = !(inBout && view.phase !== 'result');
@@ -382,7 +393,7 @@ addEventListener('keydown', e => {
   // Focus left behind by a mouse or touch press does not: Enter still means the screen's action.
   if (k === 'Tab') tabbing = true;
   const fb = document.activeElement;
-  if ((k === 'Enter' || k === 'Space') && tabbing && fb instanceof HTMLButtonElement && !fb.disabled && $('stage').contains(fb)) return;
+  if ((k === 'Enter' || k === 'Space') && tabbing && (fb instanceof HTMLButtonElement && !fb.disabled || fb?.tagName === 'SUMMARY') && $('stage').contains(fb)) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(k)) e.preventDefault();
   if (k === 'KeyM') return toggleMute();
   if (overlay) { if (k === 'Escape' || k === 'Enter' || k === 'Space' || (overlay === 'verify' && k === 'KeyV')) { e.preventDefault(); closeOverlay(); } return; }

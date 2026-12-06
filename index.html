@@ -45,7 +45,7 @@
         </div>
         <div>
           <h3>Fair dice</h3>
-          <p>Each side seals a secret number. Before the bell you see the <b>SHA-256 fingerprint</b> of the combined seed. After the knockout the seed and every roll are revealed, and <b>Verify</b> replays the fight from the seed alone to prove the same result.</p>
+          <p>Each side seals a secret number. Together they make the <b>seed</b> that fixes every roll. Before the bell you see the seed's <b>fingerprint</b>: a code only that seed can produce, and one that gives nothing away. After the knockout the seed is revealed, and <b>Verify</b> checks the fingerprint and replays the fight from the seed alone.</p>
           <h3>Controls</h3>
           <p class="kb-only"><kbd>↑</kbd>/<kbd>↓</kbd> or <kbd>W</kbd>/<kbd>S</kbd> change your stake (hold <kbd>Shift</kbd> for 10), <kbd>Enter</kbd> or <kbd>Space</kbd> accepts, <kbd>V</kbd> verifies, <kbd>M</kbd> mutes, <kbd>Esc</kbd> backs out (at the stake it asks before you walk away with your purse).<br>
           Two players: Left uses <kbd>W</kbd>/<kbd>S</kbd> and accepts with <kbd>D</kbd>; Right uses <kbd>↑</kbd>/<kbd>↓</kbd> and accepts with <kbd>←</kbd>.</p>
@@ -58,9 +58,8 @@
         <button class="btn toggle" id="opt-motion" aria-pressed="false">Reduce motion</button>
         <button class="btn toggle" id="opt-cb" aria-pressed="false">Colour-blind bars</button>
         <button class="btn toggle" id="opt-cap" aria-pressed="false">Sound captions</button>
-        <button class="btn" id="opt-coach">Show first-bout tips again</button>
       </div>
-      <div class="row end"><button class="btn gold" data-back>Back</button></div>
+      <div class="row spread"><button class="btn" id="opt-coach">Show first-bout tips again</button><button class="btn gold" data-back>Back</button></div>
     </div>
   </section>
 
@@ -74,7 +73,7 @@
   </section>
 
   <section id="scr-stake" class="screen" hidden>
-    <div class="stake panel">
+    <div class="stake panel" id="stake-panel">
       <div class="stake-head">
         <b id="stage-label">Stage 1 · Make your offer</b>
         <span id="rung-label" class="muted"></span>
@@ -124,14 +123,14 @@
   <section id="scr-seal" class="screen" hidden>
     <div class="seal panel" id="seal-card">
       <h3>Secrets sealed</h3>
-      <p class="muted">Both secret numbers are sealed in. This is the seal's fingerprint (SHA-256), like a wax stamp on an envelope:</p>
+      <p class="muted">Both secret numbers are locked in: <b>every roll of this bout is now fixed.</b> This is their fingerprint, like a wax seal on an envelope:</p>
       <code id="seal-fp" class="fp-big"></code>
-      <p class="muted small">The seed inside stays hidden until the knockout. Then Verify opens it and checks the stamp still matches.</p>
+      <p class="muted small">After the knockout, Verify opens the envelope and checks the seal.</p>
     </div>
   </section>
 
   <section id="scr-result" class="screen" hidden>
-    <div class="result panel">
+    <div class="result panel" id="result-card">
       <h2 id="res-title"></h2>
       <p id="res-sub"></p>
       <p id="res-quote" class="quote"></p>
@@ -143,13 +142,14 @@
   <section id="scr-verify" class="screen panel-screen" hidden>
     <div class="panel wide verify">
       <h2>Verify the dice</h2>
+      <p id="vf-verdict" class="verdict"></p>
       <dl class="algo">
-        <dt>Seed</dt><dd><code id="vf-seed"></code></dd>
+        <dt>Seed, revealed after the knockout</dt><dd><code id="vf-seed"></code> <span id="vf-parts" class="parts"></span></dd>
         <dt>Fingerprint shown before the bell</dt><dd><code id="vf-fp"></code></dd>
-        <dt>Fingerprint recomputed now</dt><dd><code id="vf-fp2"></code> <b id="vf-fp-ok"></b></dd>
-        <dt>Method</dt><dd id="vf-algo"></dd>
+        <dt>Fingerprint of the revealed seed</dt><dd><code id="vf-fp2"></code> <b id="vf-fp-ok"></b></dd>
         <dt>Replay from the seed alone</dt><dd id="vf-replay"></dd>
       </dl>
+      <details class="method"><summary>How the dice are rolled</summary><p id="vf-algo"></p></details>
       <div class="logwrap"><table class="log"><thead><tr><th>Swing</th><th id="vf-ha">You</th><th></th><th id="vf-hb">Rival</th><th></th><th>Health</th></tr></thead><tbody id="vf-log"></tbody></table></div>
       <div class="row end"><button class="btn" id="btn-copy">Copy seed</button><button class="btn gold" data-back>Close <kbd>Esc</kbd></button></div>
     </div>
