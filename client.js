@@ -25,6 +25,12 @@ function persist() {
   if (view.mode !== 'solo') return;
   save.purse = view.sides.a.purse;
   save.rung = view.phase === 'won' ? 0 : view.rung;
+  if (view.phase === 'result') {
+    // Apply Continue's ladder outcome now so a reload here resumes on the cleared/next rung.
+    const ladder = L.config.ladder, rung = ladder[view.rung];
+    if (save.purse < L.config.minStake || (rung.style === 'champion' && view.match?.winner === 'a')) save.rung = 0;
+    else if (view.sides.b.purse <= 0 || (view.rival?.style === 'streak' && view.rival.winStreak >= rung.walkAfter)) save.rung = Math.min(ladder.length - 1, view.rung + 1);
+  }
   save.best = Math.max(save.best, view.sides.a.purse, view.stats?.bestPurse ?? 0);
   save.stats = view.stats;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
@@ -176,10 +182,17 @@ function askWalkAway() {
     : `Walk away with ${view.sides.a.purse} coins? Your purse and your place on the ladder (rung ${view.rung + 1}, ${view.sides.b.name}) are saved.`;
   $('confirm-yes').textContent = duel ? 'Leave' : 'Walk away';
   $('confirm').hidden = false; UI.hideCoach();
+  $('stake-panel').inert = true; $('stake-panel').style.pointerEvents = 'none';
   $('confirm-no').focus();
   sfx('uiMove');
 }
-function closeConfirm() { if ($('confirm').hidden) return false; $('confirm').hidden = true; document.activeElement?.blur?.(); return true; }
+function closeConfirm() {
+  if ($('confirm').hidden) return false;
+  $('confirm').hidden = true;
+  $('stake-panel').inert = false; $('stake-panel').style.pointerEvents = '';
+  if ($('btn-leave').offsetParent) { tabbing = true; $('btn-leave').focus({ preventScroll: true }); } else document.activeElement?.blur?.();
+  return true;
+}
 function confirmWalkAway() {
   closeConfirm();
   if (view.mode === 'duel') return toTitle();
@@ -317,6 +330,10 @@ function layout() {
   if (screen === 'game' && !overlay && view.phase === 'stake') audio.setScene('stake');
   if (screen === 'game' && ['won', 'busted', 'closed', 'over'].includes(view.phase)) { UI.renderEnd(view, save, view.mode === 'solo' && view.phase !== 'won' && !rungPlayable(save.purse, save.rung)); audio.setScene('title'); }
   if (screen === 'title') renderTitle();
+  if (screen === 'game' && !overlay) {
+    if (view.phase === 'result') $('res-title').focus({ preventScroll: true });
+    else if (['won', 'busted', 'closed', 'over'].includes(view.phase)) $('end-title').focus({ preventScroll: true });
+  }
 }
 function renderTitle() {
   const r = L.config.ladder[save.rung];
@@ -326,8 +343,10 @@ function renderTitle() {
       ? `Purse ${save.purse} is too small for ${r.name}. Play starts a fresh purse of ${L.config.startPurse}.`
       : `Purse ${save.purse} coins · Rung ${save.rung + 1}: ${r.name} · Best ${save.best}`;
 }
+let overlayTrigger = null;
 function openOverlay(name) {
   overlayFrom = screen; overlay = name; sfx('uiSelect');
+  overlayTrigger = document.activeElement;
   if (name === 'ladder') UI.renderLadder(L.config.ladder, screen === 'game' && view.mode === 'solo' ? view.rung : save.rung, screen === 'game' && view.mode === 'solo' ? view.sides.b.purse : null);
   if (name === 'verify') {
     const check = L.verifyMatch(view.match);
@@ -335,8 +354,17 @@ function openOverlay(name) {
     sfx(check.ok ? 'verifyOk' : 'verifyFail', { delay: 0.1 });
   }
   layout();
+  document.querySelector(`#scr-${name} h2`)?.focus({ preventScroll: true });
 }
-function closeOverlay() { if (!overlay) return; overlay = null; sfx('uiBack'); lastLayout = ''; layout(); }
+function closeOverlay() {
+  if (!overlay) return;
+  overlay = null; sfx('uiBack'); lastLayout = ''; layout();
+  const t = overlayTrigger; overlayTrigger = null;
+  const fallback = ['btn-leave', 'btn-verify', 'btn-end-verify', 'btn-continue', 'start'].map($).find(el => el.offsetParent);
+  const target = t && t.isConnected && t.offsetParent ? t : fallback;
+  if (target instanceof HTMLButtonElement) tabbing = true;
+  target?.focus({ preventScroll: true });
+}
 
 function startSolo() {
   audio.unlock();
@@ -379,12 +407,13 @@ addEventListener('keydown', e => {
   audio.unlock();
   const typing = e.target instanceof HTMLInputElement;
   if (typing && e.key !== 'Enter' && e.key !== 'Escape') return;
-  if (typing) { e.target.blur(); if (e.key === 'Escape') return; }
+  if (typing) { e.target.blur(); e.preventDefault(); return; }
   const k = e.code;
   if (e.repeat && ACT_KEYS.includes(k)) { if (k !== 'Escape' && k !== 'KeyV') e.preventDefault(); return; } // a held key never double-accepts
   // The walk-away question owns the keyboard: Esc stays, Enter/Space press the focused choice.
   if (!$('confirm').hidden) {
-    if (k === 'Escape') { e.preventDefault(); closeConfirm(); sfx('uiBack'); }
+    if (k === 'Tab') { e.preventDefault(); (document.activeElement === $('confirm-yes') ? $('confirm-no') : $('confirm-yes')).focus(); }
+    else if (k === 'Escape') { e.preventDefault(); closeConfirm(); sfx('uiBack'); }
     else if (k === 'Enter' || k === 'Space') { e.preventDefault(); document.activeElement === $('confirm-yes') ? confirmWalkAway() : (closeConfirm(), sfx('uiBack')); }
     else if (k === 'KeyM') toggleMute();
     return;
@@ -420,13 +449,15 @@ addEventListener('keydown', e => {
 addEventListener('pointerdown', () => { tabbing = false; audio.unlock(); }, { capture: true });
 $('stage').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (!$('confirm').hidden && !b.closest('#confirm')) return;
   if (b.dataset.stake) { const [side, d] = b.dataset.stake.split(':'); stake(side, +d); }
   else if (b.dataset.accept) accept(b.dataset.accept);
   else if (b.dataset.reroll) { $(`s${b.dataset.reroll}-secret`).value = randomSecret(); sfx('uiMove'); }
   else if (b.hasAttribute('data-back')) closeOverlay();
 });
-$('sa-secret').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
-$('sb-secret').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
+const editSecret = e => { const v = e.target.value.replace(/\D/g, '').slice(0, 10); e.target.value = v && Number(v) > 4294967295 ? '4294967295' : v; };
+$('sa-secret').addEventListener('input', editSecret);
+$('sb-secret').addEventListener('input', editSecret);
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('start', startSolo); on('btn-duel', startDuel);
 on('btn-howto', () => openOverlay('howto')); on('btn-ladder', () => openOverlay('ladder')); on('btn-ladder2', () => openOverlay('ladder'));
@@ -489,7 +520,7 @@ function frame(now) {
   acc += dt;
   while (acc >= 1000 / 60) {
     acc -= 1000 / 60; stepCount++; frames++;
-    if (screen === 'game' && stepCount % STEPS_PER_TICK === 0 && !['won', 'busted', 'closed', 'over'].includes(view.phase)) for (let i = 0; i < SPEED; i++) tick();
+    if (screen === 'game' && stepCount % STEPS_PER_TICK === 0 && !overlay && $('confirm').hidden && !['won', 'busted', 'closed', 'over'].includes(view.phase)) for (let i = 0; i < SPEED; i++) tick();
   }
   const h = hints();
   audio.setCrowd(h.crowd); audio.setDanger(h.danger);
