@@ -33,9 +33,9 @@
     <a id="app-link" class="app-link" href="app/" hidden>Android app</a>
   </section>
 
-  <section id="scr-howto" class="screen panel-screen" hidden>
+  <section id="scr-howto" class="screen panel-screen" role="dialog" aria-labelledby="howto-title" hidden>
     <div class="panel wide">
-      <h2>How to play</h2>
+      <h2 id="howto-title" tabindex="-1">How to play</h2>
       <div class="cols">
         <div>
           <h3>The bout</h3>
@@ -63,9 +63,9 @@
     </div>
   </section>
 
-  <section id="scr-ladder" class="screen panel-screen" hidden>
+  <section id="scr-ladder" class="screen panel-screen" role="dialog" aria-labelledby="ladder-title" hidden>
     <div class="panel wide">
-      <h2>The rival ladder</h2>
+      <h2 id="ladder-title" tabindex="-1">The rival ladder</h2>
       <p class="muted">Clean out each rival's bankroll to climb. Beat the champion once and the circle is yours.</p>
       <ol id="ladder-list" class="ladder"></ol>
       <div class="row end"><button class="btn gold" data-back>Back</button></div>
@@ -114,7 +114,7 @@
         <button class="btn duel-only red" id="btn-endduel">Call it a night</button>
       </div>
     </div>
-    <div id="confirm" class="confirm panel" role="alertdialog" aria-labelledby="confirm-text" hidden>
+    <div id="confirm" class="confirm panel" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text" hidden>
       <p id="confirm-text"></p>
       <div class="row"><button class="btn red" id="confirm-yes">Walk away</button><button class="btn gold" id="confirm-no">Stay <kbd>Esc</kbd></button></div>
     </div>
@@ -131,7 +131,7 @@
 
   <section id="scr-result" class="screen" hidden>
     <div class="result panel" id="result-card">
-      <h2 id="res-title"></h2>
+      <h2 id="res-title" tabindex="-1"></h2>
       <p id="res-sub"></p>
       <p id="res-quote" class="quote"></p>
       <dl class="facts" id="res-facts"></dl>
@@ -139,9 +139,9 @@
     </div>
   </section>
 
-  <section id="scr-verify" class="screen panel-screen" hidden>
+  <section id="scr-verify" class="screen panel-screen" role="dialog" aria-labelledby="verify-title" hidden>
     <div class="panel wide verify">
-      <h2>Verify the dice</h2>
+      <h2 id="verify-title" tabindex="-1">Verify the dice</h2>
       <p id="vf-verdict" class="verdict"></p>
       <dl class="algo">
         <dt>Seed, revealed after the knockout</dt><dd><code id="vf-seed"></code> <span id="vf-parts" class="parts"></span></dd>
@@ -158,7 +158,7 @@
   <section id="scr-end" class="screen center-screen" hidden>
     <div class="panel endcard">
       <p class="rank" id="end-rank"></p>
-      <h2 id="end-title"></h2>
+      <h2 id="end-title" tabindex="-1"></h2>
       <p id="end-sub"></p>
       <dl class="facts" id="end-facts"></dl>
       <div class="row"><button class="btn" id="btn-end-verify">Verify last bout</button><button class="btn gold" id="btn-end-again">Play again</button><button class="btn" id="btn-end-title">Title</button></div>

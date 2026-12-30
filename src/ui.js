@@ -231,9 +231,10 @@ export function renderLadder(ladder, rung, bankrollNow) {
 export function renderEnd(v, save, freshNext = false) {
   const t = $('end-title'), st = v.stats;
   let rank, title, sub, cls;
-  if (v.phase === 'won') { rank = 'CHAMPION OF THE CIRCLE'; title = 'The circle is yours!'; sub = `You beat ${v.config.ladder.at(-1).name}. The ladder resets; your purse stays.`; cls = 'win'; }
+  const lastClosed = v.events.slice().reverse().find(e => e.kind === 'closed');
+  if (v.phase === 'won') { rank = 'CHAMPION OF THE CIRCLE'; title = 'The circle is yours!'; sub = `You beat ${v.config.ladder[v.config.ladder.length - 1].name}. The ladder resets; your purse stays.`; cls = 'win'; }
   else if (v.phase === 'busted') { rank = 'OUT OF COINS'; title = 'Cleaned out'; sub = 'The house will spot you a fresh purse for a new run.'; cls = 'lose'; }
-  else if (v.phase === 'closed' && v.events.findLast(e => e.kind === 'closed')?.reason === 'walked') {
+  else if (v.phase === 'closed' && lastClosed?.reason === 'walked') {
     rank = 'WALKED AWAY'; title = `You leave with ${coins(v.sides.a.purse)}`; cls = 'win';
     sub = freshNext
       ? `${v.sides.b.name} wants more than your purse can cover, so next time the house spots you a fresh purse of ${v.config.startPurse}.`

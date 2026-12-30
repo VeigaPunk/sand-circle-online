@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1a0f0b;color:var(--in
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn.gold{background:linear-gradient(#ffe08a,var(--gold2))}
-.btn.red{background:linear-gradient(#f08a8a,#b8404a);color:#fff;text-shadow:1px 1px 0 var(--ink)}
+.btn.red{background:linear-gradient(#c23e4d,#a82c38);color:#fff;text-shadow:1px 1px 0 var(--ink)}
 .btn.big{font-size:20px;padding:10px 26px}
 .btn.sq{min-width:40px;padding:5px 6px}
 .btn.tiny{padding:1px 6px;font-size:13px;border-width:2px}
@@ -53,9 +53,9 @@ kbd{display:inline-block;font:700 11px "Courier New",monospace;background:#fff8;
 .ladder li b{font-size:16px}
 .ladder li .n{font:700 20px "Courier New",monospace;text-align:center}
 .ladder li .st{font-size:12px;text-transform:uppercase;letter-spacing:1px;text-align:center;border-radius:3px;padding:2px 4px;border:2px solid var(--ink)}
-.ladder li.done{opacity:.7}.ladder li.done .st{background:var(--green);color:#fff}
+.ladder li.done .st{background:#2e6b22;color:#fff}
 .ladder li.now{background:#ffe9a8;box-shadow:inset 0 0 0 2px var(--gold2)}.ladder li.now .st{background:var(--gold)}
-.ladder li.locked{opacity:.55}.ladder li.locked .st{background:#bbb}
+.ladder li.locked .st{background:#bbb;color:var(--ink)}
 
 /* stake window */
 .stake{position:absolute;left:40px;top:48px;width:880px;padding:8px 14px 8px}
@@ -226,7 +226,7 @@ body.calm .amount.bump{transform:none}
   #stage .secret-box summary{min-height:calc(44px / var(--s,1));display:flex;align-items:center;justify-content:center}
   #stage .method summary{min-height:calc(44px / var(--s,1));display:flex;align-items:center}
   #stage .keys{display:none}
-  #stage:not(.portrait) .stake{top:6px;left:6px;width:auto;right:calc(14px + 44px / var(--s,1));padding:6px 12px}
+  #stage:not(.portrait) .stake{top:6px;left:6px;width:auto;right:calc(14px + 44px / var(--s,1));max-height:calc(100% - 12px);overflow-y:auto;padding:6px 12px}
   #stage:not(.portrait) .side{gap:4px;padding:6px 10px}
   #stage:not(.portrait)[data-screen=stake] .mute,#stage:not(.portrait)[data-overlay] .mute{top:6px;bottom:auto}
   #stage:not(.portrait) .verify{width:820px}
